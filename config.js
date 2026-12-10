@@ -6,7 +6,7 @@ window.APP_CONFIG = {
   // Вход и сохранение в аккаунте (отдельный проект Supabase только для этого сайта).
   // Project URL и публичный ключ (anon public / Publishable key) — Project Settings → API Keys.
   // Пока поля пустые, сайт работает без входа: всё хранится в браузере.
-  supabaseUrl: '',
+  supabaseUrl: 'https://gvogncqppteqnbrpcmvx.supabase.co',
   supabaseAnonKey: '',
   // true — письма подключены (Brevo): код подтверждения при регистрации и «Забыли пароль?».
   emailsWork: true,

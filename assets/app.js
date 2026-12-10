@@ -495,7 +495,7 @@ function profil(app){app.dataset.title='Профиль';app.className='';
    if(o){const d=L2.find(x=>x.id===o.dataset.open);if(d&&d.state){store.set('builder',Object.assign({},d.state,{step:7,id:d.id}));location.hash='#/konstruktor'}}
    if(dl&&confirm('Удалить черновик?')){store.set('drafts',store.get('drafts',[]).filter(x=>x.id!==dl.dataset.del));const c=await sb().catch(()=>null);if(c&&USER)await c.from('ege_drafts').delete().eq('id',dl.dataset.del);drawDrafts()}}});
  drawDrafts();
- if(!CFG.supabaseUrl){pa.innerHTML=`<div class="card"><h2 style="margin-top:0">Вход</h2><p>Вход пока не подключён. Сайт полностью работает и без него: всё хранится в этом браузере.</p><p class="small muted">Для владельца сайта: инструкция по подключению — в файле SETUP.md в репозитории.</p></div>`;return}
+ if(!CFG.supabaseUrl||!CFG.supabaseAnonKey){pa.innerHTML=`<div class="card"><h2 style="margin-top:0">Вход</h2><p>Вход пока не подключён. Сайт полностью работает и без него: всё хранится в этом браузере.</p><p class="small muted">Для владельца сайта: инструкция по подключению — в файле SETUP.md в репозитории.</p></div>`;return}
  pa.innerHTML='<div class="card"><p class="muted">Подключение…</p></div>';
  sb().then(async c=>{const spin='<span class="spin"></span> ';
   if(USER){pa.innerHTML=`<div class="card login-box"><h2 style="margin-top:0">Вход выполнен</h2><p><b>${esc(USER.email)}</b></p><p class="small muted">Черновики, галочки, «мои слова» и результаты тренажёров хранятся в аккаунте.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="sn">Синхронизировать сейчас</button><button class="btn ghost" id="lo">Выйти</button>${IS_ADMIN?'<a class="btn" href="#/admin">Админ</a>':''}</div><p class="small" id="sm"></p></div>`;

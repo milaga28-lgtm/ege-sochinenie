@@ -173,7 +173,7 @@ function struktura(app){const p=PG.struktura;app.dataset.title=p.t;
   <li>Я согласна с автором и считаю, что… (отвечаем на проблемный вопрос за себя).</li>
   <li>Аргумент. Из жизни можно написать, например, о близком человеке, чей талант с детства заметили и поддержали в семье.</li>
   <li>В заключение ещё раз хочу сказать о том, как важно поддерживать юные таланты.</li></ol>
-  <a class="btn sm" href="#/ideal/korovin">Сочинение по этому плану</a></div></div>`+pager(p.id)}
+</div></div>`+pager(p.id)}
 
 /* ===== 03 клише ===== */
 function myWords(){return store.get('mywords',{})}

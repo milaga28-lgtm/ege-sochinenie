@@ -6,7 +6,7 @@ const esc=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>
 const norm=s=>String(s).toLowerCase().replace(/ё/g,'е');
 const plural=(n,a,b,c)=>{n=Math.abs(n)%100;const n1=n%10;if(n>10&&n<20)return c;if(n1>1&&n1<5)return b;if(n1===1)return a;return c};
 const P='ege:', TM='ege:_t';
-const SYNCK=/^(mywords|daycheck|cards|builder|hideinstall|klpart|kltab|trn:.+)$/;
+const SYNCK=/^(nachcheck|mywords|daycheck|cards|builder|hideinstall|klpart|kltab|trn:.+)$/;
 const tmap=()=>{try{return JSON.parse(localStorage.getItem(TM)||'{}')}catch(e){return {}}};
 const store={get(k,d){try{const v=localStorage.getItem(P+k);return v==null?d:JSON.parse(v)}catch(e){return d}},
  set(k,v){try{localStorage.setItem(P+k,JSON.stringify(v));if(SYNCK.test(k)){const t=tmap();t[k]=Date.now();localStorage.setItem(TM,JSON.stringify(t));schedulePush()}}catch(e){}}};
@@ -22,16 +22,17 @@ const ICON={arrow:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" s
 /* ===== разделы ===== */
 const PAGES=[
  {id:'kriterii',n:'01',cls:'s-krit',t:'Формат и критерии',d:'Задание 27, объём, К1–К10, 22 балла'},
- {id:'struktura',n:'02',cls:'s-str',t:'Структура сочинения',d:'Схема из 8 абзацев по шагам'},
- {id:'klishe',n:'03',cls:'s-kl',t:'Клише',d:'Фразы для каждого абзаца, автоподстановка'},
- {id:'ideal',n:'04',cls:'s-ideal',t:'Идеальные сочинения',d:'С исходными текстами и разметкой абзацев'},
- {id:'tekst',n:'05',cls:'s-tekst',t:'Работа с текстом',d:'Позиция автора, примеры, виды связи'},
- {id:'trenazhery',n:'06',cls:'s-tren',t:'Тренажёры',d:'Вид связи, порядок абзацев, позиция, карточки'},
- {id:'argumenty',n:'07',cls:'s-args',t:'Банк аргументов',d:'Произведения для 7 абзаца по темам'},
- {id:'bally',n:'08',cls:'s-err',t:'Как не потерять баллы',d:'Правила по критериям и верные образцы'},
- {id:'konstruktor',n:'09',cls:'s-build',t:'Конструктор',d:'Текст → пошаговый черновик из клише'},
- {id:'proverka',n:'10',cls:'s-prov',t:'Проверка сочинения',d:'Счётчик слов и чек-лист по критериям'},
- {id:'den',n:'11',cls:'s-day',t:'День экзамена',d:'План по времени, что взять, чек-лист'}
+ {id:'nachalo',n:'02',cls:'s-nach',t:'С чего начать',d:'Если непонятно, как приступить к сочинению'},
+ {id:'struktura',n:'03',cls:'s-str',t:'Структура сочинения',d:'Схема из 8 абзацев по шагам'},
+ {id:'klishe',n:'04',cls:'s-kl',t:'Клише',d:'Фразы для каждого абзаца, автоподстановка'},
+ {id:'ideal',n:'05',cls:'s-ideal',t:'Идеальные сочинения',d:'С исходными текстами и разметкой абзацев'},
+ {id:'tekst',n:'06',cls:'s-tekst',t:'Работа с текстом',d:'Позиция автора, примеры, виды связи'},
+ {id:'trenazhery',n:'07',cls:'s-tren',t:'Тренажёры',d:'Вид связи, порядок абзацев, позиция, карточки'},
+ {id:'argumenty',n:'08',cls:'s-args',t:'Банк аргументов',d:'Произведения для 7 абзаца по темам'},
+ {id:'bally',n:'09',cls:'s-err',t:'Как не потерять баллы',d:'Правила по критериям и верные образцы'},
+ {id:'konstruktor',n:'10',cls:'s-build',t:'Конструктор',d:'Текст → пошаговый черновик из клише'},
+ {id:'proverka',n:'11',cls:'s-prov',t:'Проверка сочинения',d:'Счётчик слов и чек-лист по критериям'},
+ {id:'den',n:'12',cls:'s-day',t:'День экзамена',d:'План по времени, что взять, чек-лист'}
 ];
 const PG={};PAGES.forEach(p=>PG[p.id]=p);
 const PART=n=>window.PARTS.find(x=>x.n===n);
@@ -64,7 +65,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&drawer.classList.co
 $('#themeBtn').onclick=()=>{const r=document.documentElement;const n=r.dataset.theme==='night'?'':'night';if(n)r.dataset.theme=n;else delete r.dataset.theme;try{localStorage.setItem('theme',n)}catch(e){}};
 
 /* ===== роутер ===== */
-const ROUTES={'':home,kriterii,struktura,klishe,ideal,tekst,trenazhery,argumenty,bally,konstruktor,proverka,den,profil,ustanovka,admin};
+const ROUTES={'':home,kriterii,nachalo,struktura,klishe,ideal,tekst,trenazhery,argumenty,bally,konstruktor,proverka,den,profil,ustanovka,admin};
 function route(){const h=decodeURIComponent(location.hash.replace(/^#\/?/,''));const [path,qs]=h.split('?');const [name,...rest]=path.split('/');
  const fn=ROUTES[name]||home;const app=$('#app');const pg=PG[name];app.className=pg?pg.cls:'';
  fn(app,rest.join('/'),qs||'');buildMenu(ROUTES[name]&&name?name:'');
@@ -151,6 +152,29 @@ const SCHEME=[
  [6,'Собственное отношение к позиции автора','Смотрим на проблемный вопрос и даём ответ на него. «Я согласна с позицией автора и считаю, что …»','2–3 предложения'],
  [7,'Аргумент из жизни / литературы','«Вспомним …»','4–5 предложений'],
  [8,'Заключение','«В заключение хочу сказать о том, что …» (Что следует из того, о чём было сказано?)','2–3 предложения']];
+/* ===== 02 с чего начать ===== */
+function nachalo(app){const p=PG.nachalo;app.dataset.title=p.t;const ck=store.get('nachcheck',{});
+ const CH=['Позиция автора записана одним предложением и отвечает на проблемный вопрос.','Каждый из двух примеров подтверждает именно эту позицию, а не просто «про то же самое».','Примеры разные: из разных частей текста и с разным содержанием.','Понятно, чем связаны два примера, и эта связь тоже подтверждает позицию.','Собственное отношение отвечает на тот же вопрос, а аргумент подтверждает это отношение.','Заключение возвращается к вопросу и позиции автора.'];
+ app.innerHTML=head(p,navTop(p.id))+`<div class="stack">
+ <div class="card"><h2>Шесть шагов до плана</h2><p class="small muted">Пока план не готов, писать абзацы рано: с планом остаётся только заполнить схему клише.</p><ol class="steps">
+  <li><b>Прочитать текст два раза.</b> Первый раз — чтобы понять, о чём он. Второй раз — карандашом отметить места, где автор говорит о главном, и эпизоды, которые запоминаются.</li>
+  <li><b>Назвать проблему вопросом.</b> Например: «Как надо относиться к…?», «В чём проявляется…?», «Чем опасна…?». Вопрос касается всего текста, а не одного эпизода.</li>
+  <li><b>Найти ответ автора на этот вопрос.</b> Это позиция автора и главная мысль всего сочинения (тезис). Записать её одним предложением. Подсказки: финал текста, слова автора и рассказчика, то, кого автор одобряет и кого осуждает.</li>
+  <li><b>Выбрать два эпизода, которые подтверждают именно эту позицию.</b> К каждому эпизоду нужно задать вопрос: «Как это доказывает позицию?» Если ответ не помещается в одно предложение, эпизод не подходит, нужно взять другой.</li>
+  <li><b>Определить, как связаны эпизоды:</b> противопоставление, сравнение, причина и следствие, дополнение, детализация.</li>
+  <li><b>Выбрать собственное отношение и аргумент</b> из литературы или жизни. Аргумент подтверждает то, что выражено в 6 абзаце.</li></ol></div>
+ <div class="card"><h2>Главное правило: позиция и примеры — одна цепочка</h2>
+ <p>Позиция автора (2 абзац) — тезис всего сочинения. Оба примера (3 и 4 абзацы) нужны, чтобы его подтвердить. Если пример рассказывает о другом, комментарий получается не к позиции автора, и баллы по К2 и К5 теряются. Аргумент в 7 абзаце тоже работает на тезис: он подтверждает собственное отношение к позиции автора.</p>
+ <div class="scheme" style="margin-top:12px">
+  <div class="pp2"><span class="n">2</span><div><b>Позиция (тезис)</b><span class="ph">Образец по тексту В. В. Корчагина</span><div class="small">Человека, который отстаивает добро, правду, справедливость, не могут сбить с верного пути никакие трудности. А тот, кто в испытаниях теряет себя и предаёт других, не достоин называться Человеком.</div></div></div>
+  <div class="pp3"><span class="n">3</span><div><b>Пример 1 подтверждает вторую часть позиции</b><div class="small">Валерий ради своего спасения обманывает товарищей и кричит: «Я жить хочу!» Так показан тот, кто в испытании потерял себя.</div></div></div>
+  <div class="pp4"><span class="n">4</span><div><b>Пример 2 подтверждает первую часть позиции</b><div class="small">Андрей Иванович едва держится на ногах, но делит сухарь на три равные части и не обделяет обманщика. Так показан тот, кто в испытании сохранил себя.</div></div></div>
+  <div class="pp5"><span class="n">5</span><div><b>Связь — противопоставление</b><div class="small">Два героя в одной и той же беде выбирают противоположное. Вместе эпизоды отвечают на проблемный вопрос.</div></div></div>
+ </div></div>
+ <div class="card"><h2>Проверка перед тем, как писать</h2><div class="checks">${CH.map((x,i)=>`<label class="check" style="background:var(--surface);color:var(--ink);border:1px solid var(--line)"><input type="checkbox" data-n="${i}" ${ck[i]?'checked':''}> <span>${esc(x)}</span></label>`).join('')}</div></div>
+ <div class="note"><b>Что дальше</b>План готов — можно открыть <a href="#/konstruktor">конструктор</a> или посмотреть <a href="#/struktura">схему из восьми абзацев</a> и <a href="#/klishe">клише</a>.</div></div>`+pager(p.id);
+ $$('[data-n]',app).forEach(c=>c.onchange=()=>{ck[c.dataset.n]=c.checked;store.set('nachcheck',ck)})}
+
 function struktura(app){const p=PG.struktura;app.dataset.title=p.t;
  app.innerHTML=head(p,navTop(p.id))+`<div class="stack">
  <div class="card"><h2>Схема: восемь абзацев</h2><p class="small muted">Количество предложений — ориентир по идеальным сочинениям, а не строгое правило.</p>
@@ -161,7 +185,7 @@ function struktura(app){const p=PG.struktura;app.dataset.title=p.t;
   <li>Прочитать текст и определить, о чём он: какую проблему ставит автор. Сформулировать её как <b>вопрос</b>.</li>
   <li>Найти <b>ответ автора</b> на этот вопрос — позицию. Она может быть сказана прямо (публицистика) или видна из поступков героев и слов рассказчика (художественный текст).</li>
   <li>Выбрать <b>два эпизода</b>, которые помогают понять позицию: в каждом — что произошло и что это показывает. Говорим о героях, не обобщаем.</li>
-  <li>Определить, <b>как связаны</b> эпизоды: противопоставление, сравнение, аналогия, причина и следствие, дополнение, детализация.</li>
+  <li>Определить, <b>как связаны</b> эпизоды: противопоставление, сравнение, причина и следствие, дополнение, детализация.</li>
   <li>Ответить на проблемный вопрос <b>от себя</b> и подобрать <b>аргумент</b> из литературы или жизни.</li>
   <li>Написать <b>заключение</b>: что следует из сказанного.</li></ol></div>
  <div class="card"><h2>Пример плана: текст К. А. Коровина</h2><ol class="clean">
@@ -169,7 +193,7 @@ function struktura(app){const p=PG.struktura;app.dataset.title=p.t;
   <li>Он убеждён… (отвечаем на проблемный вопрос).</li>
   <li>К. А. Коровин вспоминает свой путь становления в профессии. Пишем о поступке пожилого человека, который отметил талант мальчика, будущего художника. <b>Читатели понимают…</b> Говорим о героях, не обобщаем.</li>
   <li>Поступок юного архитектора (приобрёл этюд, поддержал талантливого художника). <b>Автор приводит читателей к мысли о том, что…</b> Говорим о героях, не обобщаем.</li>
-  <li>Рассказывая о поступках отца и сына, которые сыграли большую роль в его судьбе, Коровин использует приём аналогии. Поясняем, в чём он заключался и для чего был нужен.</li>
+  <li>Рассказывая о поступках отца и сына, которые сыграли большую роль в его судьбе, автор показывает, как связаны эти эпизоды. Называем вид связи и поясняем, для чего автор так построил текст.</li>
   <li>Я согласна с автором и считаю, что… (отвечаем на проблемный вопрос за себя).</li>
   <li>Аргумент. Из жизни можно написать, например, о близком человеке, чей талант с детства заметили и поддержали в семье.</li>
   <li>В заключение ещё раз хочу сказать о том, как важно поддерживать юные таланты.</li></ol>
@@ -194,10 +218,10 @@ function klishe(app,sub){const p=PG.klishe;app.dataset.title=p.t;const tab=['abz
  if(tab==='svyaz')return klLinks(kb);if(tab==='pary')return klPairs(kb);
  let cur=store.get('klpart',1);
  const draw=()=>{const vals=myWords();const K=window.KLISHE.find(x=>x.p===cur);
-  kb.innerHTML=myWordsBox()+`<div class="parts-nav" style="grid-template-columns:repeat(auto-fill,minmax(120px,1fr));margin-top:14px">${window.KLISHE.map(x=>`<button data-p="${x.p}" aria-pressed="${x.p===cur}"><span class="n">${x.p}</span><b>${esc(PART(x.p).short)}</b><small>${x.also||PART(x.p).name}</small></button>`).join('')}</div>
-  <div class="card tint" style="margin-bottom:14px"><h2 style="margin:0 0 4px">${cur}. ${esc(K.title)}</h2><p style="margin:0">${esc(K.tip)}</p></div>
+  kb.innerHTML=myWordsBox()+`<div class="parts-nav" style="grid-template-columns:repeat(auto-fill,minmax(120px,1fr));margin-top:14px">${window.KLISHE.map(x=>`<button data-p="${x.p}" aria-pressed="${x.p===cur}"><span class="n">${x.n||x.p}</span><b>${esc(x.short||PART(x.p).short)}</b><small>${x.also||PART(x.p).name}</small></button>`).join('')}</div>
+  <div class="card tint" style="margin-bottom:14px"><h2 style="margin:0 0 4px">${K.n||cur}. ${esc(K.title)}</h2><p style="margin:0">${esc(K.tip)}</p></div>
   <div class="stack">${K.groups.map(g=>g.link?window.LINKS.map(L=>`<div class="kl-group"><h3>${esc(L.name)} <small>${esc(L.alt)}</small></h3>${L.items.map((s,i)=>phrase(s,i+1,vals)).join('')}</div>`).join(''):
-   `<div class="kl-group"><h3>${esc(g.h)}</h3>${g.words?`<div class="tags">${g.items.map(s=>`<span class="tag out" style="font-size:14px">${esc(s)}</span>`).join('')}</div>`:g.items.map((s,i)=>phrase(s,i+1,vals)).join('')}</div>`).join('')}</div>`;
+   `<div class="kl-group"><h3>${esc(g.h)}</h3>${g.hint?`<p class="small muted" style="margin:0 0 8px">${esc(g.hint)}</p>`:''}${g.words?`<div class="tags">${g.items.map(s=>`<span class="tag out" style="font-size:14px">${esc(s)}</span>`).join('')}</div>`:g.items.map((s,i)=>phrase(s,i+1,vals)).join('')}</div>`).join('')}</div>`;
   $$('.parts-nav button',kb).forEach(b=>b.onclick=()=>{cur=+b.dataset.p;store.set('klpart',cur);draw()});
   $$('.myw input',kb).forEach(inp=>inp.oninput=()=>{const v=myWords();v[inp.dataset.k]=inp.value;store.set('mywords',v);clearTimeout(draw.t);draw.t=setTimeout(()=>{const a=document.activeElement&&document.activeElement.id;draw();if(a){const el=$('#'+a);if(el){el.focus();el.setSelectionRange(el.value.length,el.value.length)}}},500)})};
  draw()}
@@ -255,7 +279,7 @@ function trenazhery(app,sub,qs){const p=PG.trenazhery;app.dataset.title=p.t;cons
 function scoreLine(k,total){const s=store.get('trn:'+k,{best:0});return `<p class="small muted">Лучший результат: ${s.best} из ${total}</p>`}
 function saveScore(k,n){const s=store.get('trn:'+k,{best:0});if(n>s.best)store.set('trn:'+k,{best:n})}
 function trSvyaz(tb){const Q=shuffle(window.LINKQUIZ);let i=0,right=0;
- const opts=['protiv','sravn','analog','prich','dop','detal'];
+ const opts=['protiv','sravn','prich','dop','detal'];
  const draw=()=>{if(i>=Q.length){saveScore('svyaz',right);tb.innerHTML=`<div class="card"><h2>Готово: ${right} из ${Q.length}</h2>${scoreLine('svyaz',Q.length)}<button class="btn primary" id="again">Ещё раз</button></div>`;$('#again').onclick=()=>trSvyaz(tb);return}
   const q=Q[i];tb.innerHTML=`<div class="card"><p class="small muted">Вопрос ${i+1} из ${Q.length} · ${esc(q.a)}</p><div class="pp pp3"><span class="lab">Пример 1</span><span class="txt">${esc(q.e1)}</span></div><div class="pp pp4"><span class="lab">Пример 2</span><span class="txt">${esc(q.e2)}</span></div>
   <h3 style="margin-top:14px">Какой вид смысловой связи?</h3><div id="qo">${opts.map(o=>`<button class="quiz-opt" data-o="${o}">${esc(LINK(o).name)}</button>`).join('')}</div><div id="qr"></div></div>`;
@@ -285,7 +309,7 @@ function trPos(tb){const Q=window.POSQUIZ;let i=0,right=0;
    if(tx&&q.key)q.key.forEach(n=>{const s=$(`.sent[data-n="${n}"]`,tx);if(s)s.classList.add('on')});
    $('#qr',tb).innerHTML=`<div class="note"><b>${ok?'Верно':'Правильный ответ выделен'}</b>${q.keyNote?esc(q.keyNote):'Другие варианты — позиции авторов других текстов.'}</div><button class="btn primary" id="nx">Дальше</button>`;$('#nx',tb).onclick=()=>{i++;draw()}})};
  draw()}
-function cardDeck(){const out=[];window.KLISHE.forEach(K=>K.groups.forEach(g=>{if(g.link||g.words)return;g.items.forEach(s=>out.push({id:'k'+K.p+'-'+out.length,f:`Абзац ${K.p}: ${PART(K.p).short}`,s:g.h,b:s}))}));
+function cardDeck(){const out=[];window.KLISHE.forEach(K=>K.groups.forEach(g=>{if(g.link||g.words)return;g.items.forEach(s=>out.push({id:'k'+K.p+'-'+out.length,f:K.n?`Абзацы ${K.n}: ${K.short}`:`Абзац ${K.p}: ${PART(K.p).short}`,s:g.h,b:s}))}));
  window.LINKS.forEach(L=>L.items.slice(0,4).forEach((s,i)=>out.push({id:'l'+L.id+i,f:'Абзац 5: смысловая связь',s:L.name,b:s})));return out}
 function trCards(tb){const all=cardDeck();const st=store.get('cards',{});let mode='learn';
  const draw=()=>{const known=all.filter(c=>st[c.id]==='k').length;const deck=all.filter(c=>mode==='all'||st[c.id]!=='k');const c=deck[Math.floor(Math.random()*deck.length)];
@@ -325,7 +349,7 @@ function bally(app){const p=PG.bally;app.dataset.title=p.t;const cs=[...new Set(
 /* ===== проверка текста сочинения ===== */
 const STOPW=new Set('этот этого этой этом этих также который которая которые которого которой может можно когда тогда только более менее очень между перед после будет быть было были есть если чтобы потому поэтому своей свою свои своих своим такой такая такие таким такое человек человека автор автора автором текста текст ответ вопрос вопросы позиция позиции согласна согласен считаю мнению читатели читателей понимают становится ясно хочу сказать заключение вспомним пример примере примера'.split(' '));
 const MARK={expl:/(понима|ясно|приводит читател|делает вывод|призывает|показыва|убежда|восхища|осужда)/,
- link:/(противопостав|контраст|антитез|сравн|сопостав|аналог|причин|следств|дополн|детализ|конкретиз)/,
+ link:/(противопостав|контраст|антитез|сравн|сопостав|причин|следств|дополн|детализ|конкретиз)/,
  att:/(соглас|близк|разделяю|позволю себе не)/};
 function splitParas(t){return t.split(/\n+/).map(x=>x.trim()).filter(Boolean)}
 function sentSplit(t){return t.replace(/([.!?…])\s+(?=[«"А-ЯЁA-Z—–-])/g,'$1\u0001').split('\u0001').filter(s=>s.trim())}

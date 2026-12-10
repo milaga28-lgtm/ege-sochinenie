@@ -36,10 +36,10 @@ function logical() {
     if (K.tip) bl.push(`<div class="tip">${esc(K.tip)}</div>`);
     K.groups.forEach(g => {
       if (g.link) { bl.push(lb(g.h) + `<p>${W.LINKS.map(l => esc(l.name)).join(', ')} — подробнее на отдельных карточках.</p>`); return; }
-      if (g.words) bl.push(lb(g.h) + `<p>${g.items.map(esc).join(', ')}</p>`);
+      if (g.words) bl.push(lb(g.h) + (g.hint ? `<p><i>${esc(g.hint)}</i></p>` : '') + `<p>${g.items.map(esc).join(', ')}</p>`);
       else bl.push(lb(g.h) + `<ol>${g.items.map(x => `<li>${gap(x)}</li>`).join('')}</ol>`);
     });
-    L.push({ kind: 'kl' + i, title: `${K.p || i + 1} абзац. ${esc(K.title)}`, sub: K.also ? esc(K.also) : '', c: [PC[pi], INK[pi]], blocks: bl });
+    L.push({ kind: 'kl' + i, title: `${K.n || K.p || i + 1} абзац. ${esc(K.title)}`, sub: K.also ? esc(K.also) : '', c: [PC[pi], INK[pi]], blocks: bl });
   });
 
   // виды связи

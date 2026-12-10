@@ -1,5 +1,5 @@
 /* Работа без интернета: сначала сеть (всегда свежие данные), если сети нет — сохранённая копия. */
-const CACHE = 'ege-v4';
+const CACHE = 'ege-v5';
 const CORE = ['./', 'index.html', 'config.js', 'assets/style.css', 'assets/fonts.css', 'assets/app.js',
   'data/texts.js', 'data/essays.js', 'data/klishe.js', 'data/args.js', 'data/info.js',
   'manifest.webmanifest', 'assets/icons/icon-192.png',

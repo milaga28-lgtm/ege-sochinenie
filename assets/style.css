@@ -17,6 +17,7 @@
   --build-t:#F8DAD3; --build-d:#AE4236; --build-x:#561C15;
   --day-t:#DFEAE9; --day-d:#3B6A66; --day-x:#173533;
   --prov-t:#E6E0F2; --prov-d:#6A4C9C; --prov-x:#32214F;
+  --nach-t:#E0EEF0; --nach-d:#2F7480; --nach-x:#10373D;
   --acc-t:var(--krit-t); --acc-d:var(--krit-d); --acc-x:var(--krit-x);
 }
 :root[data-theme="night"]{
@@ -33,6 +34,7 @@
   --build-t:#3A221F; --build-d:#F0998E; --build-x:#F9D5CF;
   --day-t:#1F2D2C; --day-d:#8CC4BF; --day-x:#D3EBE8;
   --prov-t:#2A2438; --prov-d:#C3AEEB; --prov-x:#E7DDF8;
+  --nach-t:#1B2C30; --nach-d:#7FC3CE; --nach-x:#D0EBEF;
 }
 .s-krit{--acc-t:var(--krit-t);--acc-d:var(--krit-d);--acc-x:var(--krit-x)}
 .s-str{--acc-t:var(--str-t);--acc-d:var(--str-d);--acc-x:var(--str-x)}
@@ -44,6 +46,7 @@
 .s-tren{--acc-t:var(--tren-t);--acc-d:var(--tren-d);--acc-x:var(--tren-x)}
 .s-build{--acc-t:var(--build-t);--acc-d:var(--build-d);--acc-x:var(--build-x)}
 .s-day{--acc-t:var(--day-t);--acc-d:var(--day-d);--acc-x:var(--day-x)}
+.s-nach{--acc-t:var(--nach-t);--acc-d:var(--nach-d);--acc-x:var(--nach-x)}
 .s-prov{--acc-t:var(--prov-t);--acc-d:var(--prov-d);--acc-x:var(--prov-x)}
 
 *{box-sizing:border-box}

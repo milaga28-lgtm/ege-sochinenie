@@ -15,10 +15,9 @@ html,body{margin:0;width:${size}px;height:${size}px;overflow:hidden}
  radial-gradient(circle at 80% 85%,#E3F0D0 0,transparent 50%),
  radial-gradient(circle at 15% 88%,#FAEEC0 0,transparent 45%),#F5EFE4;
  display:flex;flex-direction:column;align-items:center;justify-content:center}
-.w{font-family:'Marck Script';font-size:${size*0.205*pad}px;color:#7A3550;line-height:1;transform:rotate(-6deg);letter-spacing:.01em}
-.line{width:${size*0.56*pad}px;height:${Math.max(2,size*0.012)}px;border-radius:9px;background:#C98AA0;opacity:.55;margin-top:${size*0.03*pad}px;transform:rotate(-6deg)}
-.e{font-family:'Lora';font-weight:700;font-size:${size*0.085*pad}px;color:#5B48A6;letter-spacing:.18em;margin-top:${size*0.05*pad}px}
-</style></head><body><div class="bg"><div class="w">Сочинение</div><div class="line"></div><div class="e">ЕГЭ</div></div></body></html>`;
+.w{font-family:'Lora';font-weight:600;font-size:${size*0.145*pad}px;color:#7A3550;line-height:1;letter-spacing:.005em}
+.e{font-family:'Lora';font-weight:600;font-size:${size*0.145*pad}px;color:#7A3550;line-height:1;margin-top:${size*0.05*pad}px}
+</style></head><body><div class="bg"><div class="w">Сочинение</div><div class="e">ЕГЭ</div></div></body></html>`;
 (async () => {
   const b = await chromium.launch(); const ctx = await b.newContext({ deviceScaleFactor: 1 });
   const p = await ctx.newPage();

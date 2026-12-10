@@ -21,7 +21,7 @@ function logical() {
     lb('Главное') + `<p>Не меньше ${W.EXAM.minWords} слов. Максимум — ${W.EXAM.maxPoints} балла. Позиция автора — ответ на проблемный вопрос. Два примера из текста с пояснениями, связь между ними, своё отношение и аргумент.</p>`,
     lb('Важно') + `<p>Карточки — для подготовки дома. На экзамен их брать нельзя.</p>`] });
   L.push({ kind: 'toc', title: 'Содержание', sub: 'номер карточки — перед названием', c: ['#F8EDC4', '#6B5300'], blocks: [
-    lb('Схема и клише по абзацам') + `<div class="ti"><span><b data-k="scheme">00</b> Схема из 8 абзацев</span>${W.KLISHE.map((K, i) => ` · <span><b data-k="kl${i}">00</b> ${esc(K.title)}</span>`).join('')}</div>`,
+    lb('Схема и клише по абзацам') + `<div class="ti"><span><b data-k="scheme">00</b> Схема из 8 абзацев</span>${W.KLISHE.map((K, i) => K.dup ? '' : ` · <span><b data-k="kl${i}">00</b> ${K.p === 3 ? '3–4 абзацы: примеры и пояснения' : esc(K.title)}</span>`).join('')}</div>`,
     lb('Смысловая связь') + `<div class="ti">${W.LINKS.map(l => `<span><b data-k="ln${l.id}">00</b> ${esc(l.name)}</span>`).join(' · ')} · <span><b data-k="pairs">00</b> Переход от 6 к 7 абзацу</span></div>`,
     lb('Критерии и баллы') + `<div class="ti"><span><b data-k="crit">00</b> Критерии К1–К10</span> · <span><b data-k="zero">00</b> Когда ставят 0</span> · <span><b data-k="rules">00</b> Как не потерять баллы</span></div>`,
     lb('Аргументы') + `<div class="ti">${W.ARGS.map(a => `<span><b data-k="a${a.id}">00</b> «${esc(a.t)}»</span>`).join(' · ')}</div>`] });
@@ -32,14 +32,16 @@ function logical() {
 
   // клише по абзацам
   W.KLISHE.forEach((K, i) => {
+    if (K.dup) return;
     const pi = (K.p || i + 1) - 1; const bl = [];
     if (K.tip) bl.push(`<div class="tip">${esc(K.tip)}</div>`);
     K.groups.forEach(g => {
+      if (g.sec) { bl.push(`<div class="sec">${esc(g.sec)}</div>`); return; }
       if (g.link) { bl.push(lb(g.h) + `<p>${W.LINKS.map(l => esc(l.name)).join(', ')} — подробнее на отдельных карточках.</p>`); return; }
       if (g.words) bl.push(lb(g.h) + (g.hint ? `<p><i>${esc(g.hint)}</i></p>` : '') + `<p>${g.items.map(esc).join(', ')}</p>`);
       else bl.push(lb(g.h) + `<ol>${g.items.map(x => `<li>${gap(x)}</li>`).join('')}</ol>`);
     });
-    L.push({ kind: 'kl' + i, title: `${K.n || K.p || i + 1} абзац. ${esc(K.title)}`, sub: K.also ? esc(K.also) : '', c: [PC[pi], INK[pi]], blocks: bl });
+    L.push({ kind: 'kl' + i, title: K.p === 3 ? '3 и 4 абзацы. Пример-иллюстрация + пояснение' : `${K.p} абзац. ${esc(K.title)}`, sub: K.also ? esc(K.also) : '', c: [PC[pi], INK[pi]], blocks: bl });
   });
 
   // виды связи
@@ -81,6 +83,7 @@ ul.hr{margin:0;padding-left:3mm}ul.hr li{margin:0.3mm 0}ol{margin:0;padding-left
 .sp{display:flex;align-items:center;gap:2mm;margin:0.9mm 0;font-size:1.12em}.pn{display:inline-flex;align-items:center;justify-content:center;width:5.5mm;height:5.5mm;border-radius:50%;font-weight:700;flex:none}
 .pair{margin:0 0 1.2mm;padding-left:1.6mm;border-left:0.5mm solid #c9d7ea}.pair p{margin:0}.pair .p2{color:#2C5C8F}
 .cr{display:flex;gap:1.5mm;margin:0.6mm 0}.cr .mx{margin-left:auto;font-weight:700;color:#3A2B70}
+.sec{font-weight:700;margin:1.6mm 0 0.6mm;padding:0.6mm 1.4mm;background:#F3EEF6;border-radius:0.8mm}
 .ru{margin:0 0 1.1mm}.ok{color:#2f6b3a;margin-top:0.3mm}
 </style></head><body><div id="root"></div><script>
 const M=${JSON.stringify(M)};const L=${JSON.stringify(L)};

@@ -218,10 +218,10 @@ function klishe(app,sub){const p=PG.klishe;app.dataset.title=p.t;const tab=['abz
  if(tab==='svyaz')return klLinks(kb);if(tab==='pary')return klPairs(kb);
  let cur=store.get('klpart',1);
  const draw=()=>{const vals=myWords();const K=window.KLISHE.find(x=>x.p===cur);
-  kb.innerHTML=myWordsBox()+`<div class="parts-nav" style="grid-template-columns:repeat(auto-fill,minmax(120px,1fr));margin-top:14px">${window.KLISHE.map(x=>`<button data-p="${x.p}" aria-pressed="${x.p===cur}"><span class="n">${x.n||x.p}</span><b>${esc(x.short||PART(x.p).short)}</b><small>${x.also||PART(x.p).name}</small></button>`).join('')}</div>
-  <div class="card tint" style="margin-bottom:14px"><h2 style="margin:0 0 4px">${K.n||cur}. ${esc(K.title)}</h2><p style="margin:0">${esc(K.tip)}</p></div>
+  kb.innerHTML=myWordsBox()+`<div class="parts-nav" style="grid-template-columns:repeat(auto-fill,minmax(120px,1fr));margin-top:14px">${window.KLISHE.map(x=>`<button data-p="${x.p}" aria-pressed="${x.p===cur}"><span class="n">${x.p}</span><b>${esc(PART(x.p).short)}</b><small>${PART(x.p).name}</small></button>`).join('')}</div>
+  <div class="card tint" style="margin-bottom:14px"><h2 style="margin:0 0 4px">${cur} абзац. ${esc(K.title)}</h2><p style="margin:0">${esc(K.tip)}</p></div>
   <div class="stack">${K.groups.map(g=>g.link?window.LINKS.map(L=>`<div class="kl-group"><h3>${esc(L.name)} <small>${esc(L.alt)}</small></h3>${L.items.map((s,i)=>phrase(s,i+1,vals)).join('')}</div>`).join(''):
-   `<div class="kl-group"><h3>${esc(g.h)}</h3>${g.hint?`<p class="small muted" style="margin:0 0 8px">${esc(g.hint)}</p>`:''}${g.words?`<div class="tags">${g.items.map(s=>`<span class="tag out" style="font-size:14px">${esc(s)}</span>`).join('')}</div>`:g.items.map((s,i)=>phrase(s,i+1,vals)).join('')}</div>`).join('')}</div>`;
+   g.sec?`<div class="kl-sec"><h2>${esc(g.sec)}</h2>${g.hint?`<p>${esc(g.hint)}</p>`:''}</div>`:`<div class="kl-group"><h3>${esc(g.h)}</h3>${g.hint?`<p class="small muted" style="margin:0 0 8px">${esc(g.hint)}</p>`:''}${g.words?`<div class="tags">${g.items.map(s=>`<span class="tag out" style="font-size:14px">${esc(s)}</span>`).join('')}</div>`:g.items.map((s,i)=>phrase(s,i+1,vals)).join('')}</div>`).join('')}</div>`;
   $$('.parts-nav button',kb).forEach(b=>b.onclick=()=>{cur=+b.dataset.p;store.set('klpart',cur);draw()});
   $$('.myw input',kb).forEach(inp=>inp.oninput=()=>{const v=myWords();v[inp.dataset.k]=inp.value;store.set('mywords',v);clearTimeout(draw.t);draw.t=setTimeout(()=>{const a=document.activeElement&&document.activeElement.id;draw();if(a){const el=$('#'+a);if(el){el.focus();el.setSelectionRange(el.value.length,el.value.length)}}},500)})};
  draw()}
@@ -309,7 +309,7 @@ function trPos(tb){const Q=window.POSQUIZ;let i=0,right=0;
    if(tx&&q.key)q.key.forEach(n=>{const s=$(`.sent[data-n="${n}"]`,tx);if(s)s.classList.add('on')});
    $('#qr',tb).innerHTML=`<div class="note"><b>${ok?'Верно':'Правильный ответ выделен'}</b>${q.keyNote?esc(q.keyNote):'Другие варианты — позиции авторов других текстов.'}</div><button class="btn primary" id="nx">Дальше</button>`;$('#nx',tb).onclick=()=>{i++;draw()}})};
  draw()}
-function cardDeck(){const out=[];window.KLISHE.forEach(K=>K.groups.forEach(g=>{if(g.link||g.words)return;g.items.forEach(s=>out.push({id:'k'+K.p+'-'+out.length,f:K.n?`Абзацы ${K.n}: ${K.short}`:`Абзац ${K.p}: ${PART(K.p).short}`,s:g.h,b:s}))}));
+function cardDeck(){const out=[];window.KLISHE.forEach(K=>{if(K.dup)return;K.groups.forEach(g=>{if(g.link||g.words||g.sec)return;g.items.forEach(s=>out.push({id:'k'+K.p+'-'+out.length,f:K.p===3?'Абзацы 3 и 4: примеры и пояснения':`Абзац ${K.p}: ${PART(K.p).short}`,s:g.h,b:s}))})});
  window.LINKS.forEach(L=>L.items.slice(0,4).forEach((s,i)=>out.push({id:'l'+L.id+i,f:'Абзац 5: смысловая связь',s:L.name,b:s})));return out}
 function trCards(tb){const all=cardDeck();const st=store.get('cards',{});let mode='learn';
  const draw=()=>{const known=all.filter(c=>st[c.id]==='k').length;const deck=all.filter(c=>mode==='all'||st[c.id]!=='k');const c=deck[Math.floor(Math.random()*deck.length)];
@@ -424,7 +424,7 @@ function konstruktor(app){const p=PG.konstruktor;app.dataset.title=p.t;let B=Obj
    ${area(1,'Авторская позиция',4)}${chips(1,pick(2,B.kind==='pub'?'Публицистический текст':'Художественный текст'))}${navB()}</div>`;
    $('#bq').oninput=e=>{B.q=e.target.value.trim();save()};$('#bp').oninput=e=>{B.pos=e.target.value.trim().replace(/\.$/,'');save()}}
   if(s===2||s===3){const i=s;const key=s===2?'e1n':'e2n';bb.innerHTML=`<div class="card"><h2>Пример-иллюстрация ${s-1}</h2><p class="small">Эпизод текста, который помогает понять позицию автора. Сначала коротко пересказать, затем пояснить: что показывает эпизод. Говорим о героях, не обобщаем.${s===3?' Это должен быть другой эпизод, не тот, что в примере 1.':''}</p>
-   ${srcPicker(key)}${area(i,'Пересказ эпизода + пояснение',7)}<h3>Начало примера</h3>${chips(i,pick(3,'Начало примера').concat(B.kind==='pub'?[]:pick(3,'Поступки героя')))}<h3>Пояснение</h3>${chips(i,pick(3,'Пояснение к примеру'))}${navB()}</div>`;bindPicker(key)}
+   ${srcPicker(key)}${area(i,'Пересказ эпизода + пояснение',7)}<h3>Опорные фразы</h3>${chips(i,B.kind==='pub'?pick(3,'Автор (что делает)').map(x=>'Автор '+x.replace(/\s*\(.*?\)/,'')+' …'):pick(3,'Поступки героя').concat(pick(3,'Детали повествования'),pick(3,'Диалог, монолог')))}<h3>Пояснение</h3>${chips(i,pick(3,'Пояснение'))}${navB()}</div>`;bindPicker(key)}
   if(s===4){bb.innerHTML=`<div class="card"><h2>Смысловая связь</h2><p class="small">Как связаны пример 1 и пример 2? Отсылка к обоим примерам + вид связи + пояснение: зачем автор так построил текст, что чувствуют читатели.</p>
    <div class="seg" id="lk">${window.LINKS.map(L=>`<button data-l="${L.id}" aria-pressed="${B.link===L.id}">${esc(L.name)}</button>`).join('')}</div>
    ${B.link?`<div class="note"><b>${esc(LINK(B.link).name)}</b>${esc(LINK(B.link).what)}</div>`:''}${area(4,'Смысловая связь',6)}${B.link?chips(4,LINK(B.link).items):'<p class="small muted">Выбрать вид связи — появятся клише.</p>'}${navB()}</div>`;
